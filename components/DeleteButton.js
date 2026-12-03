@@ -1,5 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
+import { removeExpense } from "@/lib/api";
 
 export default function DeleteButton({ id }) {
   const router = useRouter();
@@ -7,9 +8,9 @@ export default function DeleteButton({ id }) {
   async function handleDelete() {
     if (!confirm("Are you sure?")) return;
 
-    const response = await fetch(`/api/expenses/${id}`, { method: "DELETE" });
+    const deleted = await removeExpense(id);
 
-    if (response.ok) {
+    if (deleted) {
       router.refresh();
     }
   }

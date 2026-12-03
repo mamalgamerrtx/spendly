@@ -4,6 +4,8 @@ A personal expense tracker built with **Next.js 16 (App Router)** and **React 19
 
 I built Spendly as a practice project to learn full-stack Next.js: server components, route handlers, client-side forms, and the request/validation flow between them.
 
+**[Try the live demo](https://mamalgamerrtx.github.io/spendly/)**. GitHub Pages has no server, so the demo saves your changes in your own browser instead of on a server (see [Live demo](#live-demo)).
+
 ## Features
 
 - **Track expenses.** Each expense has a title, amount, category and date.
@@ -33,6 +35,7 @@ I built Spendly as a practice project to learn full-stack Next.js: server compon
 - **Reusable components.** `ExpenseForm` switches between create and edit mode based on whether it receives an existing expense.
 - **Shared validation.** One `validateExpense` function guards both the create and update endpoints.
 - **Refreshing server data after changes.** Uses `router.refresh()` so the list updates without a full page reload.
+- **One codebase, two deployments.** The same components power both the full app and a static demo on GitHub Pages, which is built and deployed automatically with GitHub Actions.
 
 ## Getting started
 
@@ -51,6 +54,7 @@ Then open [http://localhost:3000](http://localhost:3000). The app comes with sam
 |---|---|
 | `npm run dev` | Start the development server |
 | `npm run build` | Create a production build |
+| `npm run build:demo` | Build the static GitHub Pages demo into `out/` |
 | `npm start` | Run the production build |
 | `npm run lint` | Check the code with ESLint |
 
@@ -64,12 +68,16 @@ app/
   api/expenses/route.js    GET all, POST new
   api/expenses/[id]/       PATCH and DELETE one expense
   loading.js, error.js     Loading and error states
+  *.demo.js                Pages used only by the static demo
 components/
+  ExpenseList.js           Filtered list and total (shared by app and demo)
   ExpenseForm.js           Shared create/edit form
   filters.js               Month and category filters
   DeleteButton.js          Delete with confirmation
 lib/
   expenses.js              Data access (read and write the JSON file)
+  api.js                   Client calls: API routes, or browser storage in the demo
+  demo-store.js            localStorage store for the demo
   validate.js              Input validation
   categories.js            List of categories
   helpers.js               Money and month formatting, totals
@@ -86,6 +94,17 @@ data/
 | `PATCH` | `/api/expenses/:id` | `{ title, amount, category, date }` | The updated expense, `400` or `404` |
 | `DELETE` | `/api/expenses/:id` | none | `{ success: true }` or `404` |
 
+## Live demo
+
+The demo at [mamalgamerrtx.github.io/spendly](https://mamalgamerrtx.github.io/spendly/) is a static build of the same app. Every push to `main` triggers a GitHub Actions workflow (`.github/workflows/pages.yml`) that runs `npm run build:demo` and publishes the result.
+
+Setting `NEXT_PUBLIC_DEMO=true` switches the build to demo mode:
+
+- **Static export.** Next.js outputs plain HTML, CSS and JavaScript, served under `/spendly`.
+- **Demo-only pages.** Only files ending in `.demo.js` are used as pages, so the API routes and server pages are left out.
+- **Browser storage.** Expenses are saved in `localStorage`, starting from the sample data. Validation still runs before saving.
+- **Query-string edit links.** Editing uses `/expenses/edit/?id=...`, because a static site can't pre-build a page for every expense someone might add.
+
 ## Limitations
 
 - **Storage is a local JSON file.** That keeps the project simple, but it isn't suitable for multiple users, and it won't persist on serverless hosts such as Vercel, whose file system is read-only.
@@ -98,7 +117,6 @@ data/
 - [ ] Monthly budgets per category with progress bars (styles and sample data are already in place)
 - [ ] Move storage to a real database, such as SQLite or Postgres
 - [ ] Unit tests for validation and helpers
-- [ ] Deploy a live demo
 
 ## Author
 

@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { CATEGORIES } from "@/lib/categories";
+import { saveExpense } from "@/lib/api";
 
 export default function ExpenseForm({ expense }) {
   const isEditing = Boolean(expense);
@@ -15,17 +16,14 @@ export default function ExpenseForm({ expense }) {
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
-    const url = isEditing ? `/api/expenses/${expense.id}` : "/api/expenses";
-    const response = await fetch(url, {
-      method: isEditing ? "PATCH" : "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ title, amount: Number(amount), category, date }),
+    const saveError = await saveExpense(expense?.id, {
+      title,
+      amount: Number(amount),
+      category,
+      date,
     });
-    if (!response.ok) {
-      const data = await response.json();
-      setError(data.error);
+    if (saveError) {
+      setError(saveError);
       return;
     }
     router.push("/");

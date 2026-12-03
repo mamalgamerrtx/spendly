@@ -263,6 +263,18 @@ h2 {
   border: 1px solid rgba(236, 140, 121, 0.3);
 }
 
+/* Banner on the GitHub Pages demo */
+.demo-note {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 16px 20px 0;
+}
+
+.demo-note a {
+  color: var(--lavender-1);
+  font-weight: 600;
+}
+
 .loading {
   max-width: 1080px;
   margin: 0 auto;
